@@ -50,7 +50,7 @@ Update later with `git -C ~/.claude/skills pull`. Skills load at session start.
 | `refactor` | Guided refactoring with tests before and after |
 | `review` | Review the current diff or a PR against project conventions |
 | `test` | Write and run tests for specified code |
-| `test-run` | Interactive manual test run published as a Claude artifact, results read back |
+| `test-run` | Manual test list in chat: what to test, steps and expected outcome |
 | `document` | Generate or update documentation from code |
 | `onboard` | Project overview for new developers |
 | `todo` | Shared project TODOs in `./.claude/TODO.md` |
