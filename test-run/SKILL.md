@@ -61,7 +61,7 @@ Skip what unit and integration tests already prove, unless it only shows up in a
 services, timing, emails). Changes with no observable behaviour (types, comments) are checked in the code and named as
 verified, not listed as tests.
 
-Aim for 5–20 tests. More than that means the scope should be split.
+More than 25 items means the scope should be split.
 
 ### 3. Ground every detail in the code
 
@@ -77,43 +77,50 @@ Anything you cannot confirm gets `(unverified)` in the step.
 
 ### 4. Write the list in chat
 
-Reply with the list directly in the response, in this shape:
+Split the tests into numbered groups that the tester runs in order: group 1, then group 2, and so on. A group is
+one sitting: one user, one place in the app, one flow. Each group starts by saying who to be and where to start,
+so the tester never has to guess.
 
 ```markdown
-**Scope:** PR 230 at `099ac5b` · local · web
+**Test:** PR 230 · local · http://localhost:8085
 
-### Setup
-1. Check out the branch: `git checkout ...`
-2. ...
+### 1. Invite staff
+**User:** `dev.lege` (klinikkadmin) · **Start:** Staff in Dev Klinikk Oslo
 
-### Tests
-**FIX-1 · must · Escape on the warning extends the session**
-Why: closing the warning without the button signed the user out with nothing on screen.
-1. Leave the app alone for 2 minutes until “Er du fortsatt der?” shows.
-2. Press Escape.
-→ Expect: one `GET /auth/session` (200); the warning comes back 2 minutes later.
+1. Click "Invite staff", leave "National ID number" empty, click "Create invitation link".
+   → Error under "National ID number", no link.
+2. Enter `01819010001` and click again.
+   → The link shows with "Works for 24 hours…".
 
-**REG-1 · should · ...**
-...
+### 2. Read-only staff
+**User:** `dev.behandler3` (behandler) · **Start:** Staff in Dev Klinikk Bergen
 
-### Teardown
-1. Revert `...`
+1. ...
+
+### 3. Clean up
+1. ...
 ```
 
 Rules:
 
-- Group tests under short `###` headings (Setup, then one per area, then Teardown). Every test that changes
-  configuration or data has a matching teardown step.
-- Each test: an id (`AREA-1`), priority (`must`, `should`, `nice`), a title, one `Why:` line, numbered steps (one
-  action each, at most 6, concrete values in the step), and one or more `→ Expect:` lines that are observable.
-- Checks (SQL, shell, URLs) go in a fenced block under the test only when they help confirm the outcome.
-- Put `must` tests first within each group.
-- No preamble and no closing recap. End with the user's `⚠️ HEADS UP` block when there are tests that need them
-  (native builds, test keys, seeded data), `(unverified)` details, or risky config changes.
+- Groups are `###` headings, numbered in the order to run them, with a short name for what they cover.
+- The first line under each heading is always **User:** (sign-in name and role, or "signed out") and **Start:**
+  (the page, URL, clinic or workspace). Add **Needs:** when the group needs something else (test BankID, a link
+  from an earlier group, a blocked request). Never leave the tester to work out who to sign in as.
+- A new user, a new workspace or a new flow starts a new group. Order the groups so each one can use what the
+  earlier ones made (a link, an invitation).
+- Inside a group: a numbered list starting at 1, one action per item, one line, with concrete values (URL, text to
+  type, button). What the tester should see goes under the item as one `→` line; setup items have none.
+- A check that needs a command (SQL, shell) gets it in a short fenced block under that item.
+- No ids, no priorities, no `Why:` lines.
+- The last group is the clean-up, when something was changed.
+- Aim for 3–7 groups and up to 25 items in all. No preamble and no closing recap. End with the user's
+  `⚠️ HEADS UP` block only for what the tester must know before starting (native builds, test accounts, groups
+  that can't run locally, `(unverified)` details).
 
 ### 5. Take results back
 
-When the user reports results ("FIX-1 failed, it signed me out"), diagnose each failure against the code, propose a
+When the user reports results ("4 failed, it signed me out"), diagnose each failure against the code, propose a
 fix, and ask before changing anything. Problems outside the current ticket become new tickets, not quiet fixes on this
 branch.
 
